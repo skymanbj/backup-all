@@ -1,6 +1,6 @@
 importScripts('registry.js');
 
-const { DEFAULT_TARGETS, DEFAULT_SETTINGS } = globalThis.BACKUP_ALL_DEFAULTS;
+const { DEFAULT_TARGETS, DEFAULT_SETTINGS, REMOVED_TARGET_IDS = [] } = globalThis.BACKUP_ALL_DEFAULTS;
 
 const STORAGE_KEYS = {
   TARGETS: 'ba_targets',
@@ -55,10 +55,16 @@ async function getConfig() {
     ? stored[STORAGE_KEYS.TARGETS]
     : DEFAULT_TARGETS;
 
+  let changed = false;
+  const removedSet = new Set(REMOVED_TARGET_IDS);
+  if (targets.some((t) => removedSet.has(t.id))) {
+    targets = targets.filter((t) => !removedSet.has(t.id));
+    changed = true;
+  }
+
   // 自动补齐新增的默认项并确保桌面软件排在最顶部
   const existingIds = new Set(targets.map((t) => t.id));
   const missingDefaults = DEFAULT_TARGETS.filter((d) => !existingIds.has(d.id));
-  let changed = false;
   if (missingDefaults.length > 0) {
     targets = [...missingDefaults, ...targets];
     changed = true;
@@ -183,9 +189,9 @@ function sendNativeDesktopBackup() {
     const timer = setTimeout(() => {
       if (!settled) {
         settled = true;
-        resolve({ ok: false, mode: 'desktop', message: '桌面软件备份超时（超过 120 秒）' });
+        resolve({ ok: false, mode: 'desktop', message: '桌面软件备份超时（超过 240 秒）' });
       }
-    }, 120000);
+    }, 240000);
 
     try {
       chrome.runtime.sendNativeMessage(

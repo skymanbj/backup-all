@@ -3,7 +3,7 @@
   const DEFAULT_TARGETS = [
     {
       id: 'native:desktop-apps',
-      name: '桌面软件（Magpie / Lamp Guide / FreeLLMAPI / FMH）',
+      name: '桌面软件（Magpie / Lamp Guide / FreeLLMAPI / FMH / WinShun）',
       desc: '调用本机一键备份脚本（保存至 D:\\Backup-All\\Backups）',
       kind: 'native',
       enabled: true
@@ -45,12 +45,6 @@
       enabled: true
     },
     {
-      id: 'fgeedjpifhmkdehbgdmngbehdfcflblc',
-      name: 'WuPage 翻译',
-      desc: '原生 TOML 设置备份',
-      enabled: true
-    },
-    {
       id: 'ccpcaadkmkcbjihhmnhfpfhfhpahijbc',
       name: 'Peerd 0.7.3',
       desc: '本地 JSON 非敏感配置备份',
@@ -65,5 +59,10 @@
     showNotifications: true
   };
 
-  globalThis.BACKUP_ALL_DEFAULTS = { DEFAULT_TARGETS, DEFAULT_SETTINGS };
+  // 已移除的备份目标：会从已保存的列表中自动清除
+  const REMOVED_TARGET_IDS = [
+    'fgeedjpifhmkdehbgdmngbehdfcflblc' // WuPage 翻译
+  ];
+
+  globalThis.BACKUP_ALL_DEFAULTS = { DEFAULT_TARGETS, DEFAULT_SETTINGS, REMOVED_TARGET_IDS };
 })();

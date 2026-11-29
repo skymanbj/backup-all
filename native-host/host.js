@@ -18,10 +18,12 @@ function sanitizeName(name) {
 
 function runDesktopBackup() {
   const scriptPath = 'D:\\Backup-All\\desktop-backup.ps1';
+  const pwsh7 = 'C:\\Program Files\\PowerShell\\7\\pwsh.exe';
+  const shellExe = fs.existsSync(pwsh7) ? pwsh7 : 'powershell.exe';
   execFile(
-    'powershell.exe',
+    shellExe,
     ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', scriptPath, '-Silent'],
-    { timeout: 120000, windowsHide: true },
+    { timeout: 240000, windowsHide: true },
     (error) => {
       if (error) {
         sendMessage({

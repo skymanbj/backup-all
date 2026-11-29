@@ -186,9 +186,9 @@ try {
 }
 
 # ---------------------------------------------------------
-# 4/4 FMH (D:\Free-Model-Hub)
+# 4/5 FMH (D:\Free-Model-Hub)
 # ---------------------------------------------------------
-Write-Log "[4/4] 正在备份 FMH (Free-Model-Hub)..."
+Write-Log "[4/5] 正在备份 FMH (Free-Model-Hub)..."
 try {
   $fmhRoot = 'D:\Free-Model-Hub'
   if (-not (Test-Path $fmhRoot)) { throw "未找到目录 $fmhRoot" }
@@ -218,6 +218,55 @@ try {
   $err = $_.Exception.Message
   Write-Log "  [失败] FMH: $err"
   $results += [pscustomobject]@{ Name = 'FMH'; Ok = $false; Msg = $err }
+}
+
+# ---------------------------------------------------------
+# 5/5 WinShun (%APPDATA%\WinShun + %LOCALAPPDATA%\WinShun 核心配置与剪贴板)
+# ---------------------------------------------------------
+Write-Log "[5/5] 正在备份 WinShun..."
+try {
+  $wsRoaming = Join-Path $env:APPDATA 'WinShun'
+  $wsLocal = Join-Path $env:LOCALAPPDATA 'WinShun'
+  if (-not (Test-Path $wsRoaming) -and -not (Test-Path $wsLocal)) {
+    throw "未找到 WinShun 配置目录"
+  }
+
+  $stage = Join-Path $tempRoot 'winshun'
+  New-Item -ItemType Directory -Path $stage -Force | Out-Null
+  $copiedCount = 0
+
+  if (Test-Path $wsRoaming) {
+    Get-ChildItem -Path $wsRoaming -File -ErrorAction SilentlyContinue | ForEach-Object {
+      if (Copy-ItemSafe $_.FullName (Join-Path $stage ("Roaming\" + $_.Name))) { $copiedCount++ }
+    }
+  }
+
+  if (Test-Path $wsLocal) {
+    $coreFiles = @('favorites.json', 'history.txt', 'query-history.json', 'scope.json', 'mcp-tools.json', 'plugin-index.json', 'state.ini', 'update.ini')
+    foreach ($cf in $coreFiles) {
+      if (Copy-ItemSafe (Join-Path $wsLocal $cf) (Join-Path $stage ("Local\" + $cf))) { $copiedCount++ }
+    }
+    $clipDir = Join-Path $wsLocal 'clipboard'
+    if (Test-Path $clipDir) {
+      Get-ChildItem -Path $clipDir -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
+        $rel = $_.FullName.Substring($clipDir.Length + 1)
+        if (Copy-ItemSafe $_.FullName (Join-Path $stage ("Local\clipboard\" + $rel))) { $copiedCount++ }
+      }
+    }
+  }
+
+  if ($copiedCount -eq 0) { throw "未找到可备份的 WinShun 文件" }
+
+  $zipPath = Join-Path $todayDir "winshun-backup-$dateStr.zip"
+  Compress-FolderToZip $stage $zipPath
+  $sizeKB = [math]::Round((Get-Item $zipPath).Length / 1KB, 1)
+  $msg = "配置、收藏、历史与剪贴板已打包，共 $copiedCount 个文件 (${sizeKB} KB)"
+  Write-Log "  [成功] WinShun: $msg"
+  $results += [pscustomobject]@{ Name = 'WinShun'; Ok = $true; Msg = $msg }
+} catch {
+  $err = $_.Exception.Message
+  Write-Log "  [失败] WinShun: $err"
+  $results += [pscustomobject]@{ Name = 'WinShun'; Ok = $false; Msg = $err }
 }
 
 # 清理临时目录
