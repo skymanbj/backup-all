@@ -6,7 +6,7 @@
 
 1. 在 Chrome 地址栏输入 `chrome://extensions` 并回车；
 2. 打开右上角 **开发者模式**，点 **加载已解压的扩展程序**，选择 `D:\Backup-All`；
-3. 给已对接的 8 个扩展各点一次刷新（↻）：Cloudflare Information、Page Assist、BrowserBee 0.3.0、TabSpace 笔记本、Infinity New Tab、LaterOn 1.66.1、WuPage 翻译、Peerd 0.7.3。
+3. 给已对接的 7 个扩展各点一次刷新（↻）：Cloudflare Information、Page Assist、BrowserBee 0.3.0、TabSpace 笔记本、Infinity New Tab、LaterOn 1.66.1、Peerd 0.7.3。
 
 本地导出文件自动保存在 Chrome 下载目录的 `Backup-All\年-月-日\`。
 

@@ -1,4 +1,4 @@
-const { DEFAULT_TARGETS, DEFAULT_SETTINGS } = globalThis.BACKUP_ALL_DEFAULTS;
+const { DEFAULT_TARGETS, DEFAULT_SETTINGS, REMOVED_TARGET_IDS = [] } = globalThis.BACKUP_ALL_DEFAULTS;
 
 const STORAGE_KEYS = {
   TARGETS: 'ba_targets',
@@ -58,10 +58,15 @@ async function loadState() {
   let targets = Array.isArray(stored[STORAGE_KEYS.TARGETS]) && stored[STORAGE_KEYS.TARGETS].length > 0
     ? stored[STORAGE_KEYS.TARGETS]
     : DEFAULT_TARGETS;
+  let changed = false;
+  const removedSet = new Set(REMOVED_TARGET_IDS);
+  if (targets.some((t) => removedSet.has(t.id))) {
+    targets = targets.filter((t) => !removedSet.has(t.id));
+    changed = true;
+  }
   const defaultById = new Map(DEFAULT_TARGETS.map((d) => [d.id, d]));
   const existingIds = new Set(targets.map((t) => t.id));
   const missingDefaults = DEFAULT_TARGETS.filter((d) => !existingIds.has(d.id));
-  let changed = false;
   targets = targets.map((t) => {
     const def = defaultById.get(t.id);
     if (def && (t.desc !== def.desc || t.name !== def.name)) {
